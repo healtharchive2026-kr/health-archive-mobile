@@ -12,20 +12,23 @@
   function setupTabs() {
     const buttons = [...document.querySelectorAll('[data-lite-tab]')];
     const views = [...document.querySelectorAll('[data-lite-view]')];
-    buttons.forEach(button => button.addEventListener('click', () => {
-      const target = button.dataset.liteTab;
-      buttons.forEach(item => item.classList.toggle('active', item === button));
+    const nav = document.querySelector('.lite-bottom-nav');
+    const homeLink = document.querySelector('[data-lite-home]');
+    function openView(target) {
+      buttons.forEach(item => item.classList.toggle('active', Boolean(target !== 'home' && item.dataset.liteTab === target && item.closest('.lite-bottom-nav'))));
       views.forEach(view => {
         const active = view.dataset.liteView === target;
         view.hidden = !active;
         view.classList.toggle('active', active);
       });
+      nav.hidden = target === 'home';
       window.scrollTo({top:0, behavior:'auto'});
       history.replaceState(null, '', '#' + target);
-    }));
+    }
+    buttons.forEach(button => button.addEventListener('click', () => openView(button.dataset.liteTab)));
+    homeLink.addEventListener('click', event => { event.preventDefault(); openView('home'); });
     const initial = location.hash.replace('#', '');
-    const initialButton = buttons.find(button => button.dataset.liteTab === initial);
-    if (initialButton) initialButton.click();
+    openView(views.some(view => view.dataset.liteView === initial) ? initial : 'home');
   }
 
   function addCategoryOptions(select, includePlaceholder) {
@@ -141,7 +144,7 @@
         return !query || norm(values.join(' ')).includes(query);
       });
       count.textContent = filtered.length.toLocaleString('ko-KR') + '건';
-      label.textContent = source === 'food' ? '식품원료 목록' : '해외직구 차단 원료 목록';
+      label.textContent = source === 'food' ? '식품원료 목록' : '수입불가식품 목록';
       list.innerHTML = filtered.slice(0, limit).map(source === 'food' ? foodCard : blockedCard).join('') || '<div class="lite-empty">검색 결과가 없습니다.</div>';
       more.hidden = filtered.length <= limit;
     }

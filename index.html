@@ -6,22 +6,56 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#256f5b">
 <meta name="robots" content="index,follow">
-<meta name="description" content="HealthArchive 모바일 Lite - 개별인정·한시적 원료, 식품원료·해외직구 차단 원료 안전성 DB, 기능성별 프로토콜 및 원료 비교">
+<meta name="description" content="HealthArchive 모바일 Lite - 개별인정·한시적 원료, 식품원료·수입불가식품 안전성 DB, 기능성별 프로토콜 및 원료 비교">
 <link rel="canonical" href="https://m.healtharchive.kr/">
 <title>HealthArchive Mobile Lite</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="mobile-lite.css?v=20260713-2">
+<link rel="stylesheet" href="mobile-lite.css?v=20260713-3">
 </head>
 <body>
 <header class="lite-header">
-  <a class="lite-brand" href="./" aria-label="HealthArchive 모바일 홈으로 이동">
+  <a class="lite-brand" href="#home" data-lite-home aria-label="HealthArchive 모바일 홈으로 이동">
     <img src="assets/logo-icon.png" alt=""><span>Health<b>Archive</b></span><em>Lite</em>
   </a>
   <a class="lite-full-link" href="https://www.healtharchive.kr/?view=desktop">PC 버전</a>
 </header>
 
 <main class="lite-main">
-  <section class="lite-view active" id="lite-db" data-lite-view="db">
+  <section class="lite-view active lite-home" id="lite-home" data-lite-view="home">
+    <div class="lite-home-intro">
+      <span>HealthArchive Mobile</span>
+      <h1>실무 데이터 바로가기</h1>
+      <p>필요한 업무를 선택해 바로 검색합니다.</p>
+    </div>
+    <div class="lite-home-grid" aria-label="모바일 주요 메뉴">
+      <button type="button" class="lite-home-card" data-lite-tab="db">
+        <span class="lite-home-icon" aria-hidden="true">📜</span>
+        <strong>인정원료</strong>
+        <small>개별인정 · 한시적</small>
+        <em aria-hidden="true">→</em>
+      </button>
+      <button type="button" class="lite-home-card" data-lite-tab="safety">
+        <span class="lite-home-icon" aria-hidden="true">📚</span>
+        <strong>안전성 DB</strong>
+        <small>식품원료 · 수입불가식품</small>
+        <em aria-hidden="true">→</em>
+      </button>
+      <button type="button" class="lite-home-card" data-lite-tab="protocol">
+        <span class="lite-home-icon" aria-hidden="true">📄</span>
+        <strong>기능성별 프로토콜</strong>
+        <small>평가변수 · 시험모델</small>
+        <em aria-hidden="true">→</em>
+      </button>
+      <button type="button" class="lite-home-card" data-lite-tab="compare">
+        <span class="lite-home-icon lite-vs-icon" aria-hidden="true">VS</span>
+        <strong>원료 비교</strong>
+        <small>기능성별 비교</small>
+        <em aria-hidden="true">→</em>
+      </button>
+    </div>
+  </section>
+
+  <section class="lite-view" id="lite-db" data-lite-view="db" hidden>
     <div class="lite-title"><span>Ingredient DB</span><h1>개별인정/한시적 원료 검색</h1><p>개별인정 원료와 한시적 인정 원료의 인정정보 및 기능성을 조회합니다.</p></div>
     <div class="lite-filter">
       <input type="search" id="lite-db-search" placeholder="원료명, 업체, 기능성 검색" autocomplete="off">
@@ -33,10 +67,10 @@
   </section>
 
   <section class="lite-view" id="lite-safety" data-lite-view="safety" hidden>
-    <div class="lite-title"><span>Safety DB</span><h1>안전성 DB</h1><p>식품원료 사용 기준과 해외직구 차단 원료를 확인합니다.</p></div>
+    <div class="lite-title"><span>Safety DB</span><h1>안전성 DB</h1><p>식품원료 사용 기준과 수입불가식품 원료를 확인합니다.</p></div>
     <div class="lite-segment" role="tablist" aria-label="안전성 데이터베이스 선택">
       <button type="button" class="active" data-safety-source="food">식품원료</button>
-      <button type="button" data-safety-source="blocked">해외직구 차단 원료</button>
+      <button type="button" data-safety-source="blocked">수입불가식품</button>
     </div>
     <input class="lite-search" type="search" id="lite-safety-search" placeholder="원료명, 영문명, 학명 또는 별칭 검색" autocomplete="off">
     <div class="lite-result-head"><strong id="lite-safety-count">0건</strong><span id="lite-safety-label">식품원료 목록</span></div>
@@ -64,11 +98,11 @@
   </section>
 </main>
 
-<nav class="lite-bottom-nav" aria-label="Mobile Lite 메뉴">
-  <button type="button" class="active" data-lite-tab="db"><span aria-hidden="true">⌕</span>인정 원료</button>
-  <button type="button" data-lite-tab="safety"><span aria-hidden="true">S</span>안전성 DB</button>
-  <button type="button" data-lite-tab="protocol"><span aria-hidden="true">P</span>프로토콜</button>
-  <button type="button" data-lite-tab="compare"><span aria-hidden="true">≍</span>원료 비교</button>
+<nav class="lite-bottom-nav" aria-label="Mobile Lite 메뉴" hidden>
+  <button type="button" data-lite-tab="db"><span aria-hidden="true">📜</span>인정원료</button>
+  <button type="button" data-lite-tab="safety"><span aria-hidden="true">📚</span>안전성 DB</button>
+  <button type="button" data-lite-tab="protocol"><span aria-hidden="true">📄</span>프로토콜</button>
+  <button type="button" data-lite-tab="compare"><span class="lite-nav-vs" aria-hidden="true">VS</span>원료 비교</button>
 </nav>
 
 <script src="data/ingredients.js?v=20260712-reports1"></script>
@@ -76,6 +110,6 @@
 <script src="data/blocked_ingredients.js?v=20260713-1"></script>
 <script src="data/guidelines.js?v=20260629-glossary"></script>
 <script src="data/biomarker_protocols.js?v=20260711-terms1"></script>
-<script src="mobile-lite.js?v=20260713-2"></script>
+<script src="mobile-lite.js?v=20260713-3"></script>
 </body>
 </html>
