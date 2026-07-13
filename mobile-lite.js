@@ -2,6 +2,8 @@
   'use strict';
 
   const ingredients = Array.isArray(window.INGREDIENTS_DATA) ? window.INGREDIENTS_DATA : [];
+  const foodIngredients = typeof FOOD_INGREDIENTS !== 'undefined' && Array.isArray(FOOD_INGREDIENTS) ? FOOD_INGREDIENTS : [];
+  const blockedIngredients = Array.isArray(window.BLOCKED_INGREDIENTS_DATA) ? window.BLOCKED_INGREDIENTS_DATA : [];
   const protocols = window.BIOMARKER_PROTOCOLS || {};
   const esc = value => String(value == null ? '' : value).replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
   const norm = value => String(value || '').trim().toLowerCase();
@@ -98,6 +100,64 @@
     render();
   }
 
+  function setupSafetyDatabase() {
+    const sourceButtons = [...document.querySelectorAll('[data-safety-source]')];
+    const search = document.getElementById('lite-safety-search');
+    const list = document.getElementById('lite-safety-list');
+    const count = document.getElementById('lite-safety-count');
+    const label = document.getElementById('lite-safety-label');
+    const more = document.getElementById('lite-safety-more');
+    let source = 'food';
+    let limit = 30;
+
+    function foodCard(item) {
+      return `<article class="lite-safety-card">
+        <div class="lite-ing-top"><strong>${esc(item.n || '-')}</strong><span class="lite-badge">${esc(item.t || '식품원료')}</span></div>
+        <p>${esc([item.c, item.a].filter(Boolean).join(' · ') || '-')}</p>
+        ${item.s ? `<p><strong>학명</strong> ${esc(item.s)}</p>` : ''}
+        ${item.p ? `<p><strong>사용부위</strong> ${esc(item.p)}</p>` : ''}
+        ${item.d ? `<p class="lite-safety-detail"><strong>사용조건</strong> ${esc(item.d)}</p>` : ''}
+      </article>`;
+    }
+
+    function blockedCard(item) {
+      return `<article class="lite-safety-card">
+        <div class="lite-ing-top"><strong>${esc(item.nk || item.ne || '-')}</strong><span class="lite-badge">${esc(item.t || '차단 원료')}</span></div>
+        ${item.ne ? `<p>${esc(item.ne)}</p>` : ''}
+        ${item.alias ? `<p><strong>이명</strong> ${esc(item.alias)}</p>` : ''}
+        ${item.date ? `<p><strong>등록일</strong> ${esc(item.date)}</p>` : ''}
+        ${item.law ? `<p class="lite-safety-detail"><strong>근거</strong> ${esc(item.law)}</p>` : ''}
+      </article>`;
+    }
+
+    function render(reset) {
+      if (reset) limit = 30;
+      const query = norm(search.value);
+      const rows = source === 'food' ? foodIngredients : blockedIngredients;
+      const filtered = rows.filter(item => {
+        const values = source === 'food'
+          ? [item.n, item.a, item.s, item.c, item.p, item.d, item.t]
+          : [item.nk, item.ne, item.alias, item.date, item.law, item.t];
+        return !query || norm(values.join(' ')).includes(query);
+      });
+      count.textContent = filtered.length.toLocaleString('ko-KR') + '건';
+      label.textContent = source === 'food' ? '식품원료 목록' : '해외직구 차단 원료 목록';
+      list.innerHTML = filtered.slice(0, limit).map(source === 'food' ? foodCard : blockedCard).join('') || '<div class="lite-empty">검색 결과가 없습니다.</div>';
+      more.hidden = filtered.length <= limit;
+    }
+
+    sourceButtons.forEach(button => button.addEventListener('click', () => {
+      source = button.dataset.safetySource;
+      sourceButtons.forEach(item => item.classList.toggle('active', item === button));
+      search.value = '';
+      search.placeholder = source === 'food' ? '원료명, 영문명, 학명 또는 별표 검색' : '원료명, 영문명, 이명 또는 근거 검색';
+      render(true);
+    }));
+    search.addEventListener('input', () => render(true));
+    more.addEventListener('click', () => { limit += 30; render(false); });
+    render(true);
+  }
+
   function setupCompare() {
     const category = document.getElementById('lite-compare-category');
     const search = document.getElementById('lite-compare-search');
@@ -155,6 +215,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     setupTabs();
     setupDatabase();
+    setupSafetyDatabase();
     setupProtocols();
     setupCompare();
   });
